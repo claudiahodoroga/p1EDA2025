@@ -6,6 +6,7 @@
 #include "Distancia.h"
 
 
+
 // constructor con 7 tipos de distancia, del 0 al 6
 Mobilitat::Mobilitat() {
     _vec_distancies = vector<Distancia>(7);
@@ -27,6 +28,29 @@ int calcularDistancia(int distancia) {
     else if (distancia < 100000) return 6;
     else return 7;
 }
+
+void Mobilitat::calcularTrajectesUnics() {
+    set<string> trajectesAnteriors;
+
+    for (int i = 0; i < _vec_distancies.size(); i++) {
+        set<string> trajectesActuals = _vec_distancies[i].obtTrajectes();
+        set<string> trajectesUnics;
+        // para cada actual, buscar si existe en anteriores
+        set<string>::const_iterator it = trajectesActuals.begin();
+        while (it != trajectesActuals.end()) {
+            if (trajectesActuals.find(*it) == trajectesActuals.end()) {
+                trajectesUnics.insert(*it);
+            }
+            ++it;
+        }
+        // guardar resultado en la distancia actual
+        _vec_distancies[i].guardarTrajectesUnics(trajectesUnics);
+
+        // fusionar actuales con anteriores para la siguiente iteración
+        trajectesAnteriors.insert(trajectesActuals.begin(), trajectesActuals.end());
+    }
+}
+
 
 // Función para leer los datos de un archivo CSV introducido por el usuario, y cargarlos a las estructuras de datos
 int Mobilitat::llegirDades(const string &path) {
@@ -70,6 +94,12 @@ int Mobilitat::llegirDades(const string &path) {
             }
         }
         f.close();
+        // Calcular los trajectes únicos una vez cargados todos los datos
+        if (nDades > 0) {
+            calcularTrajectesUnics();
+        } else {
+            cerr << "No se procesaron datos válidos." << endl;
+        }
         return nDades;
     }
     else {
@@ -95,19 +125,18 @@ vector<pair<string, int>> Mobilitat::nombrePersonesPerTransport(int distancia) c
     return resultat; // vacío si la distancia es incorrecta
 }
 
-// para cada distancia (1-7), devolver el modo de transporte más rápido y su tiempo promedio
+// para cada distancia (1-7), devolver el modo de transporte más rápido (menor tiempo) y su tiempo promedio
 vector<pair<string, double>> Mobilitat::mesRapid() const {
-    vector<pair<string, double>> result;
-    for (const auto & distancia : _vec_distancies) {
-        pair<string, double> mesRapidDist = distancia.mesRapid();
-        result.emplace_back(mesRapidDist.first, mesRapidDist.second);
+    vector<pair<string, double>> resultat(_vec_distancies.size());
+
+    for (int i=0; i<_vec_distancies.size(); i++) {
+        resultat.push_back(_vec_distancies[i].mesRapid());
     }
-    return result;
+    return resultat;
 }
 
 pair<string, double> Mobilitat::trajecteMesLlarg() const {
-   // obtener trayecto más largo de cada distancia en DURACIÓN
-    // obtener trayecto más largo de las distancias
+   // obtener trayecto con mayor tiempo promedio de todas las distancias
     double mesLlarg = 0.0;
     string nomMesLlarg = "";
     for (int i=0; i<_vec_distancies.size(); i++) {

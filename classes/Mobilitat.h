@@ -23,6 +23,8 @@ class Mobilitat {
         Mobilitat();
     // leer datos de CSV y guardar en las estructuras de datos
         int llegirDades(const string& path);
+    // calcula los trayectos únicos de cada distancia después de leer todos los datos del archivo csv
+        void calcularTrajectesUnics();
     // para una distancia, devuelve el número tipos de transporte en trayectos de esa distancia
         int nombreTransports(int distancia) const;
     // para un tipo de distancia, el número de personas que usa cada tipo de transporte (ordenados acendiente, mostrar al revés)

@@ -25,8 +25,12 @@ class Distancia {
     // añade, al tipo de distancia, un nuevo trayecto a una persona dentro del tipo de transporte mitjaPrincipal
         void afegir(int id, int horaIn, int durada, const string &comarcaIn, const string &
                     comarcaFi, const string &mitjaPrincipal, int edat, const string &estudis);
+    // guarda los trayectos únicos para una distancia
+        void guardarTrajectesUnics(const set<string> & trajectes);
     // devuelve el total de transportes diferentes para el tipo de distancia
         int nombreTransports() const;
+    // devuelve los trayectos únicos de una distancia
+        set<string> obtTrajectesUnics() const;
     // devuelve el total de personas que usan cada tipo de transporte para el tipo de distancia, ordenado acendiente
         vector<pair<string, int>> nombrePersonesPerTransport() const;
     // devuelve el tipo de transporte más rápido y su tiempo promedio del tipo de distancia
@@ -41,6 +45,7 @@ class Distancia {
     private:
     // contiene un map de trayectos para cada tipo de transporte
     map<string, map<string, Trajecte>> _map_transports; // key: mitjaPrincipal
+    set<string> _trajectesUnics; // guarda los trayectos que son únicos para cada distancia
 };
 
 
